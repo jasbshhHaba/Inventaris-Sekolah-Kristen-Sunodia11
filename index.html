@@ -1,0 +1,360 @@
+import React, { useState } from 'react';
+import { Plus, Edit2, Trash2, Search, Package, AlertCircle, CheckCircle, Wrench } from 'lucide-react';
+
+const App = () => {
+  const [items, setItems] = useState([
+    { id: 1, name: 'Komputer', quantity: 45, condition: 'Baik', location: 'Lab Komputer', image: '💻' },
+    { id: 2, name: 'Printer', quantity: 8, condition: 'Baik', location: 'Ruang TU', image: '🖨️' },
+    { id: 3, name: 'LCD Proyektor', quantity: 12, condition: 'Baik', location: 'Ruang Kelas', image: '📽️' },
+    { id: 4, name: 'Speaker', quantity: 15, condition: 'Dalam Perbaikan', location: 'Ruang Audio', image: '🔊' },
+    { id: 5, name: 'Meja Siswa', quantity: 120, condition: 'Baik', location: 'Ruang Kelas', image: '🪑' },
+    { id: 6, name: 'Kursi Siswa', quantity: 240, condition: 'Baik', location: 'Ruang Kelas', image: '💺' },
+    { id: 7, name: 'Lemari', quantity: 25, condition: 'Baik', location: 'Ruang Guru', image: '🗄️' },
+    { id: 8, name: 'Papan Tulis', quantity: 30, condition: 'Rusak', location: 'Ruang Kelas', image: '⬜' },
+    { id: 9, name: 'Jam Dinding', quantity: 35, condition: 'Baik', location: 'Seluruh Ruangan', image: '🕐' },
+    { id: 10, name: 'Televisi', quantity: 5, condition: 'Baik', location: 'Ruang Audio Visual', image: '📺' },
+    { id: 11, name: 'Kamera CCTV', quantity: 20, condition: 'Baik', location: 'Seluruh Area', image: '📹' },
+    { id: 12, name: 'Kabel HDMI', quantity: 18, condition: 'Baik', location: 'Ruang Audio Visual', image: '🔌' }
+  ]);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterCondition, setFilterCondition] = useState('Semua');
+  const [showModal, setShowModal] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    quantity: '',
+    condition: 'Baik',
+    location: '',
+    image: '📦'
+  });
+
+  const locations = [
+    'Ruang Kelas X', 'Ruang Kelas XI', 'Ruang Kelas XII',
+    'Lab Komputer', 'Lab Kimia', 'Lab Fisika', 'Lab Biologi',
+    'Perpustakaan', 'Ruang Guru', 'Ruang TU', 'Ruang Kepala Sekolah',
+    'Ruang Audio Visual', 'Aula', 'Ruang OSIS', 'Ruang BK',
+    'Kantin', 'Mushola', 'Lapangan', 'Seluruh Area'
+  ];
+
+  const conditions = ['Baik', 'Dalam Perbaikan', 'Rusak'];
+
+  const emojis = ['💻', '🖨️', '📽️', '🔊', '🪑', '💺', '🗄️', '⬜', '🕐', '📺', '📹', '🔌', '📚', '🎨', '⚽', '📦', '🔧', '📱', '⌨️', '🖱️'];
+
+  const filteredItems = items.filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         item.location.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCondition = filterCondition === 'Semua' || item.condition === filterCondition;
+    return matchesSearch && matchesCondition;
+  });
+
+  const getConditionColor = (condition) => {
+    switch(condition) {
+      case 'Baik': return 'bg-green-100 text-green-800';
+      case 'Dalam Perbaikan': return 'bg-yellow-100 text-yellow-800';
+      case 'Rusak': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getConditionIcon = (condition) => {
+    switch(condition) {
+      case 'Baik': return <CheckCircle className="w-4 h-4" />;
+      case 'Dalam Perbaikan': return <Wrench className="w-4 h-4" />;
+      case 'Rusak': return <AlertCircle className="w-4 h-4" />;
+      default: return null;
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (editingItem) {
+      setItems(items.map(item => 
+        item.id === editingItem.id 
+          ? { ...formData, id: item.id, quantity: parseInt(formData.quantity) }
+          : item
+      ));
+    } else {
+      setItems([...items, { 
+        ...formData, 
+        id: Date.now(),
+        quantity: parseInt(formData.quantity)
+      }]);
+    }
+    resetForm();
+  };
+
+  const handleEdit = (item) => {
+    setEditingItem(item);
+    setFormData(item);
+    setShowModal(true);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+      setItems(items.filter(item => item.id !== id));
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({ name: '', quantity: '', condition: 'Baik', location: '', image: '📦' });
+    setEditingItem(null);
+    setShowModal(false);
+  };
+
+  const stats = {
+    total: items.reduce((sum, item) => sum + item.quantity, 0),
+    baik: items.filter(item => item.condition === 'Baik').length,
+    perbaikan: items.filter(item => item.condition === 'Dalam Perbaikan').length,
+    rusak: items.filter(item => item.condition === 'Rusak').length
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
+                <Package className="w-8 h-8 text-indigo-600" />
+                Sistem Inventaris Sekolah SMA
+              </h1>
+              <p className="text-gray-600 mt-2">Manajemen Barang dan Peralatan Sekolah</p>
+            </div>
+            <button
+              onClick={() => setShowModal(true)}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition shadow-md"
+            >
+              <Plus className="w-5 h-5" />
+              Tambah Barang
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm">Total Barang</p>
+                <p className="text-3xl font-bold text-gray-800 mt-1">{stats.total}</p>
+              </div>
+              <Package className="w-12 h-12 text-indigo-600 opacity-20" />
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm">Kondisi Baik</p>
+                <p className="text-3xl font-bold text-green-600 mt-1">{stats.baik}</p>
+              </div>
+              <CheckCircle className="w-12 h-12 text-green-600 opacity-20" />
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm">Dalam Perbaikan</p>
+                <p className="text-3xl font-bold text-yellow-600 mt-1">{stats.perbaikan}</p>
+              </div>
+              <Wrench className="w-12 h-12 text-yellow-600 opacity-20" />
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm">Rusak</p>
+                <p className="text-3xl font-bold text-red-600 mt-1">{stats.rusak}</p>
+              </div>
+              <AlertCircle className="w-12 h-12 text-red-600 opacity-20" />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Cari nama barang atau lokasi..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              />
+            </div>
+            <select
+              value={filterCondition}
+              onChange={(e) => setFilterCondition(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            >
+              <option value="Semua">Semua Kondisi</option>
+              {conditions.map(cond => (
+                <option key={cond} value={cond}>{cond}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-indigo-600 text-white">
+                <tr>
+                  <th className="px-6 py-4 text-left text-sm font-semibold">Foto</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold">Nama Barang</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold">Jumlah</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold">Kondisi</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold">Lokasi</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {filteredItems.map((item) => (
+                  <tr key={item.id} className="hover:bg-gray-50 transition">
+                    <td className="px-6 py-4">
+                      <div className="text-4xl">{item.image}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-gray-800">{item.name}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="font-medium text-gray-700">{item.quantity}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${getConditionColor(item.condition)}`}>
+                        {getConditionIcon(item.condition)}
+                        {item.condition}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-gray-700">{item.location}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleEdit(item)}
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                        >
+                          <Edit2 className="w-5 h-5" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(item.id)}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {showModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <h2 className="text-2xl font-bold text-gray-800 mb-4">
+                  {editingItem ? 'Edit Barang' : 'Tambah Barang Baru'}
+                </h2>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Pilih Foto/Ikon
+                    </label>
+                    <div className="grid grid-cols-10 gap-2">
+                      {emojis.map(emoji => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => setFormData({...formData, image: emoji})}
+                          className={`text-2xl p-2 rounded hover:bg-gray-100 ${formData.image === emoji ? 'bg-indigo-100 ring-2 ring-indigo-500' : ''}`}
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Nama Barang
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Jumlah
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      value={formData.quantity}
+                      onChange={(e) => setFormData({...formData, quantity: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Kondisi
+                    </label>
+                    <select
+                      required
+                      value={formData.condition}
+                      onChange={(e) => setFormData({...formData, condition: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    >
+                      {conditions.map(cond => (
+                        <option key={cond} value={cond}>{cond}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Lokasi
+                    </label>
+                    <select
+                      required
+                      value={formData.location}
+                      onChange={(e) => setFormData({...formData, location: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    >
+                      <option value="">Pilih Lokasi</option>
+                      {locations.map(loc => (
+                        <option key={loc} value={loc}>{loc}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      onClick={handleSubmit}
+                      className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg font-medium transition"
+                    >
+                      {editingItem ? 'Simpan Perubahan' : 'Tambah Barang'}
+                    </button>
+                    <button
+                      onClick={resetForm}
+                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 rounded-lg font-medium transition"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default App;
